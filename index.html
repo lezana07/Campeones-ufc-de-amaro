@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>UFC Champions Carousel</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css"/>
+  <style>
+    /* Estilos base (Modo Oscuro por defecto) */
+    body {
+      background: #0d0d0d;
+      padding: 2rem 1rem;
+      font-family: sans-serif;
+      transition: background 0.3s ease;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Botón para cambiar el tema */
+    .theme-toggle-btn {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: #1a1a1a;
+      border: 1px solid #333;
+      color: #fff;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+
+    .theme-toggle-btn:hover {
+      background: #2a2a2a;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      margin-top: 2rem; /* Espacio para el botón de tema */
+    }
+
+    .section-title .tag {
+      background: #D20A0A;
+      color: #fff;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      font-size: 0.7rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-title h2 {
+      color: #fff;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      transition: color 0.3s;
+    }
+
+    /* Carousel wrapper */
+    .carousel-outer {
+      overflow: hidden;
+      position: relative;
+    }
+
+    .carousel-track {
+      display: flex;
+      gap: 1rem;
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Fighter card */
+    .fighter-card {
+      flex: 0 0 220px;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.2s, background 0.3s;
+    }
+
+    .fighter-card:hover {
+      border-color: #C9A227;
+      transform: translateY(-4px);
+    }
+
+    .fighter-card.is-active {
+      border-color: #C9A227;
+      border-width: 2px;
+    }
+
+    .card-image-wrap {
+      width: 100%;
+      height: 180px;
+      background: #111;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.3s;
+    }
+
+    .card-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+    }
+
+    .belt-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 1.2rem;
+    }
+
+    .card-content-inner {
+      padding: 0.75rem 1rem 1rem;
+    }
+
+    .division-tag {
+      display: inline-block;
+      background: rgba(201,162,39,0.15);
+      color: #C9A227;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-bottom: 0.4rem;
+    }
+
+    .fighter-name {
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      line-height: 1.3;
+      transition: color 0.3s;
+    }
+
+    .fighter-country {
+      color: #888;
+      font-size: 0.8rem;
+      margin-top: 0.2rem;
+      transition: color 0.3s;
+    }
+
+    /* Navigation */
+    .carousel-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1.25rem;
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #444;
+      cursor: pointer;
+      transition: background 0.2s, width 0.2s;
+      border: none;
+    }
+
+    .dot.is-active {
+      background: #C9A227;
+      width: 20px;
+      border-radius: 4px;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid #333;
+      background: #1a1a1a;
+      color: #fff;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, border-color 0.15s, color 0.3s;
+    }
+
+    .nav-btn:hover {
+      background: #2a2a2a;
+      border-color: #555;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    /* Detail panel */
+    .detail-panel {
+      margin-top: 1.5rem;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      min-height: 90px;
+      transition: background 0.3s, border-color 0.3s;
+    }
+
+    .detail-img {
+      width: 65px;
+      height: 65px;
+      border-radius: 8px;
+      object-fit: cover;
+      object-position: top center;
+      background: #111;
+      flex-shrink: 0;
+      transition: background 0.3s;
+    }
+
+    .detail-division {
+      color: #C9A227;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      margin-bottom: 3px;
+    }
+
+    .detail-name {
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 700;
+      transition: color 0.3s;
+    }
+
+    .detail-country {
+      color: #888;
+      font-size: 0.8rem;
+      margin-top: 2px;
+      transition: color 0.3s;
+    }
+
+    .counter {
+      color: #555;
+      font-size: 0.8rem;
+    }
+
+    /* =========================================
+       MODO CLARO (LIGHT MODE) OVERRIDES
+       ========================================= */
+    body.light-mode {
+      background: #f5f6f8;
+    }
+    
+    body.light-mode .theme-toggle-btn {
+      background: #ffffff;
+      color: #111;
+      border-color: #d1d5db;
+    }
+    
+    body.light-mode .theme-toggle-btn:hover {
+      background: #f3f4f6;
+    }
+
+    body.light-mode .section-title h2 {
+      color: #111827;
+    }
+
+    body.light-mode .fighter-card {
+      background: #ffffff;
+      border-color: #e5e7eb;
+    }
+
+    body.light-mode .card-image-wrap {
+      background: #f3f4f6;
+    }
+
+    body.light-mode .fighter-name {
+      color: #111827;
+    }
+
+    body.light-mode .fighter-country {
+      color: #6b7280;
+    }
+
+    body.light-mode .dot {
+      background: #d1d5db;
+    }
+    body.light-mode .dot.is-active {
+      background: #C9A227;
+    }
+
+    body.light-mode .nav-btn {
+      background: #ffffff;
+      border-color: #d1d5db;
+      color: #111827;
+    }
+
+    body.light-mode .nav-btn:hover {
+      background: #f3f4f6;
+      border-color: #9ca3af;
+    }
+
+    body.light-mode .detail-panel {
+      background: #ffffff;
+      border-color: #e5e7eb;
+    }
+
+    body.light-mode .detail-name {
+      color: #111827;
+    }
+
+    body.light-mode .detail-country {
+      color: #6b7280;
+    }
+
+    body.light-mode .detail-img {
+      background: #f3f4f6;
+    }
+  </style>
+</head>
+<body>
+
+<button id="themeToggle" class="theme-toggle-btn">
+  ☀️ Modo Benja
+</button>
+
+<div class="container" style="max-width: 820px;">
+
+  <div class="section-title">
+    <div><span class="tag">UFC</span></div>
+    <h2>Campeones Actuales</h2>
+  </div>
+
+  <div class="carousel-outer" id="carouselOuter">
+    <div class="carousel-track" id="track"></div>
+  </div>
+
+  <div class="carousel-nav">
+    <div class="dots" id="dots"></div>
+    <span class="counter" id="counter">1 / 8</span>
+    <div class="nav-buttons">
+      <button class="nav-btn" id="prev">&#8592;</button>
+      <button class="nav-btn" id="next">&#8594;</button>
+    </div>
+  </div>
+
+  <div class="detail-panel" id="detail">
+    <img class="detail-img" id="detail-img" src="" alt=""/>
+    <div>
+      <div class="detail-division" id="detail-div"></div>
+      <div class="detail-name" id="detail-name"></div>
+      <div class="detail-country" id="detail-country"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // --- LÓGICA DE TEMA (MODO CLARO / OSCURO) ---
+  const themeToggleBtn = document.getElementById('themeToggle');
+  
+  themeToggleBtn.addEventListener('click', () => {
+    document.body.classList.toggle('light-mode');
+    
+    // Cambiar el texto/ícono del botón dependiendo del modo
+    if (document.body.classList.contains('light-mode')) {
+      themeToggleBtn.innerHTML = '🌙 Modo peña';
+    } else {
+      themeToggleBtn.innerHTML = '☀️ Modo Benja';
+    }
+  });
+
+  // --- LÓGICA DEL CARRUSEL ---
+  const fighters = [
+    {
+      name: "Joshua van",
+      division: "Peso Mosca",
+      country: "De Myanmar",
+      img: "https://ufc.com/images/2026-05/VAN_JOSHUA_BELT_05-09.png"
+    },
+    {
+      name: "Ptr yan",
+      division: "Peso Gallo",
+      country: "De Rusia",
+      img: "https://ufc.com/images/2025-12/YAN_PETR_BELT.png"
+    },
+    {
+      name: "Alexander Volkanovski",
+      division: "Peso Pluma",
+      country: "De Australia",
+      img: "https://a.espncdn.com/combiner/i?img=/i/headshots/mma/players/full/3949584.png&w=350&h=254"
+    },
+    {
+      name: "Ilia Topuria",
+      division: "Peso Ligero",
+      country: "De España",
+      img: "https://a.espncdn.com/combiner/i?img=/i/headshots/mma/players/full/4350812.png&w=350&h=254"
+    },
+    {
+      name: "Islam Makhachev",
+      division: "Peso Welter",
+      country: "De Rusia",
+      img: "https://ufc.com/images/styles/event_results_athlete_headshot/s3/2025-01/7/MAKHACHEV_ISLAM_BELT_01-18.png?itok=i0eaia2e"
+    },
+    {
+      name: "Sean Strickland",
+      division: "Peso Mediano",
+      country: "🇺🇸 EE. UU.",
+      img: "https://ufc.com/images/styles/athlete_bio_full_body/s3/2024-01/STRICKLAND_SEAN_L_BELT_01-20.png?itok=Cw7q3OTS"
+    },
+    {
+      name: "Carlos Ulberg",
+      division: "Semipesado",
+      country: "🇳🇿 Nueva Zelanda",
+      img: "https://ufc.com/images/2026-04/ULBERG_CARLOS_BELTMOCK.png"
+    },
+    {
+      name: "Alex Pereira GOAT",
+      division: "Peso Pesado",
+      country: "De Brasil",
+      img: "https://a.espncdn.com/combiner/i?img=/i/headshots/mma/players/full/4705658.png&w=350&h=254"
+    }
+  ];
+
+  const VISIBLE = 3;
+  const CARD_W = 220 + 16; // card width + gap
+  let current = 0;
+
+  const track = document.getElementById('track');
+  const dotsEl = document.getElementById('dots');
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+  const counter = document.getElementById('counter');
+
+  function build() {
+    track.innerHTML = '';
+    dotsEl.innerHTML = '';
+
+    fighters.forEach((f, i) => {
+      // Card
+      const card = document.createElement('div');
+      card.className = 'fighter-card' + (i === current ? ' is-active' : '');
+      card.innerHTML = `
+        <div class="card-image-wrap">
+          <img src="${f.img}" alt="${f.name}" loading="lazy" onerror="this.style.opacity='0.2'"/>
+          <span class="belt-badge">🏆</span>
+        </div>
+        <div class="card-content-inner">
+          <div class="division-tag">${f.division}</div>
+          <div class="fighter-name">${f.name}</div>
+          <div class="fighter-country">${f.country}</div>
+        </div>`;
+      card.addEventListener('click', () => { current = i; update(); });
+      track.appendChild(card);
+
+      // Dot
+      const dot = document.createElement('button');
+      dot.className = 'dot' + (i === current ? ' is-active' : '');
+      dot.setAttribute('aria-label', `Ir a ${f.name}`);
+      dot.addEventListener('click', () => { current = i; update(); });
+      dotsEl.appendChild(dot);
+    });
+
+    applyTransform();
+    updateDetail();
+    updateCounter();
+  }
+
+  function applyTransform() {
+    const max = fighters.length - VISIBLE;
+    const offset = Math.max(0, Math.min(current, max)) * CARD_W;
+    track.style.transform = `translateX(-${offset}px)`;
+  }
+
+  function updateDetail() {
+    const f = fighters[current];
+    document.getElementById('detail-img').src = f.img;
+    document.getElementById('detail-img').alt = f.name;
+    document.getElementById('detail-div').textContent = f.division;
+    document.getElementById('detail-name').textContent = f.name;
+    document.getElementById('detail-country').textContent = f.country || 'Campeón UFC';
+  }
+
+  function updateCounter() {
+    counter.textContent = `${current + 1} / ${fighters.length}`;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === fighters.length - 1;
+  }
+
+  function update() {
+    document.querySelectorAll('.fighter-card').forEach((c, i) => {
+      c.className = 'fighter-card' + (i === current ? ' is-active' : '');
+    });
+    document.querySelectorAll('.dot').forEach((d, i) => {
+      d.className = 'dot' + (i === current ? ' is-active' : '');
+    });
+    applyTransform();
+    updateDetail();
+    updateCounter();
+  }
+
+  prevBtn.addEventListener('click', () => { if (current > 0) { current--; update(); } });
+  nextBtn.addEventListener('click', () => { if (current < fighters.length - 1) { current++; update(); } });
+
+  build();
+</script>
+
+</body>
+</html>
